@@ -12,6 +12,108 @@ function hooknchill_setup() {
 }
 add_action( 'after_setup_theme', 'hooknchill_setup' );
 
+function hooknchill_sanitize_whatsapp_url( $value ) {
+	if ( ! is_string( $value ) ) {
+		return '';
+	}
+
+	$url  = esc_url_raw( $value, array( 'https' ) );
+	$host = wp_parse_url( $url, PHP_URL_HOST );
+	$path = wp_parse_url( $url, PHP_URL_PATH );
+
+	if ( 'wa.me' === $host && preg_match( '#^/[0-9]{8,15}/?$#', (string) $path ) ) {
+		return $url;
+	}
+
+	if ( 'api.whatsapp.com' === $host && '/send' === $path && preg_match( '/(?:^|&)phone=[0-9]{8,15}(?:&|$)/', (string) wp_parse_url( $url, PHP_URL_QUERY ) ) ) {
+		return $url;
+	}
+
+	return '';
+}
+
+function hooknchill_sanitize_social_url( $value, $allowed_host ) {
+	if ( ! is_string( $value ) ) {
+		return '';
+	}
+
+	$url  = esc_url_raw( $value, array( 'https' ) );
+	$host = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) );
+	$host = preg_replace( '/^www\./', '', $host );
+
+	return $allowed_host === $host ? $url : '';
+}
+
+function hooknchill_sanitize_instagram_url( $value ) {
+	return hooknchill_sanitize_social_url( $value, 'instagram.com' );
+}
+
+function hooknchill_sanitize_tiktok_url( $value ) {
+	return hooknchill_sanitize_social_url( $value, 'tiktok.com' );
+}
+
+function hooknchill_customize_register( $wp_customize ) {
+	$wp_customize->add_section(
+		'hooknchill_contact',
+		array(
+			'title'       => __( 'Kontak Hooknchill', 'hooknchill' ),
+			'description' => __( 'Isi kontak dan kanal resmi sebelum memublikasikannya di website.', 'hooknchill' ),
+			'priority'    => 30,
+		)
+	);
+
+	$settings = array(
+		'hooknchill_contact_email' => array(
+			'label'    => __( 'Email kontak publik', 'hooknchill' ),
+			'type'     => 'email',
+			'sanitize' => static function ( $value ) {
+				return is_string( $value ) ? sanitize_email( $value ) : '';
+			},
+		),
+		'hooknchill_whatsapp_url' => array(
+			'label'    => __( 'Tautan WhatsApp (wa.me/nomor)', 'hooknchill' ),
+			'type'     => 'url',
+			'sanitize' => 'hooknchill_sanitize_whatsapp_url',
+		),
+		'hooknchill_instagram_url' => array(
+			'label'    => __( 'URL Instagram resmi', 'hooknchill' ),
+			'type'     => 'url',
+			'sanitize' => 'hooknchill_sanitize_instagram_url',
+		),
+		'hooknchill_tiktok_url' => array(
+			'label'    => __( 'URL TikTok resmi', 'hooknchill' ),
+			'type'     => 'url',
+			'sanitize' => 'hooknchill_sanitize_tiktok_url',
+		),
+		'hooknchill_support_hours' => array(
+			'label'    => __( 'Jam layanan', 'hooknchill' ),
+			'type'     => 'text',
+			'sanitize' => static function ( $value ) {
+				return is_string( $value ) ? sanitize_text_field( $value ) : '';
+			},
+		),
+	);
+
+	foreach ( $settings as $setting_id => $setting ) {
+		$wp_customize->add_setting(
+			$setting_id,
+			array(
+				'default'           => '',
+				'sanitize_callback' => $setting['sanitize'],
+			)
+		);
+		$wp_customize->add_control(
+			$setting_id,
+			array(
+				'label'   => $setting['label'],
+				'section' => 'hooknchill_contact',
+				'type'    => $setting['type'],
+			)
+		);
+	}
+}
+add_action( 'customize_register', 'hooknchill_customize_register' );
+
 function hooknchill_is_management_page() {
 	return is_page( array( 'manajemen-usaha', 'login-usaha', 'katalog', 'detail-produk', 'stok', 'pesanan', 'kasir', 'laporan' ) );
 }
@@ -19,6 +121,7 @@ function hooknchill_is_management_page() {
 function hooknchill_enqueue_assets() {
 	wp_enqueue_style( 'hooknchill-fonts', 'https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap', array(), null );
 	wp_enqueue_style( 'hooknchill-main', get_theme_file_uri( '/assets/css/main.css' ), array( 'hooknchill-fonts' ), '1.0.0' );
+	wp_enqueue_style( 'hooknchill-enhancements', get_theme_file_uri( '/assets/css/site-enhancements.css' ), array( 'hooknchill-main' ), '1.0.1' );
 	wp_enqueue_script( 'hooknchill-navigation', get_theme_file_uri( '/assets/js/navigation.js' ), array(), '1.0.0', true );
 	if ( is_page( 'pesan-custom' ) ) {
 		wp_enqueue_style( 'hooknchill-custom-order', get_theme_file_uri( '/assets/css/custom-order.css' ), array( 'hooknchill-main' ), '1.0.0' );
@@ -102,21 +205,29 @@ function hooknchill_handle_custom_order() {
 	$needed_by   = hooknchill_post_text( 'needed_by' );
 	$budget      = isset( $_POST['budget'] ) && is_scalar( $_POST['budget'] ) ? absint( wp_unslash( $_POST['budget'] ) ) : 0;
 	$honeypot    = hooknchill_post_text( 'company_website' );
+	$consent     = isset( $_POST['data_consent'] ) && is_string( $_POST['data_consent'] ) && '1' === sanitize_text_field( wp_unslash( $_POST['data_consent'] ) );
 	$redirect    = wp_get_referer() ? wp_get_referer() : home_url( '/pesan-custom/' );
 
 	if ( $honeypot ) {
-		wp_safe_redirect( add_query_arg( 'custom-order', 'sent', $redirect ) );
+		wp_safe_redirect( add_query_arg( 'custom-order', 'invalid', $redirect ) );
 		exit;
 	}
 
 	$phone_digits = preg_replace( '/\D/', '', $phone );
 	$date_parts = array();
-	if ( $needed_by && ( ! preg_match( '/^(\d{4})-(\d{2})-(\d{2})$/', $needed_by, $date_parts ) || ! wp_checkdate( (int) $date_parts[2], (int) $date_parts[3], (int) $date_parts[1], $needed_by ) ) ) {
+	if ( $needed_by && ( ! preg_match( '/^(\d{4})-(\d{2})-(\d{2})$/', $needed_by, $date_parts ) || ! wp_checkdate( (int) $date_parts[2], (int) $date_parts[3], (int) $date_parts[1], $needed_by ) || $needed_by < wp_date( 'Y-m-d' ) ) ) {
 		wp_safe_redirect( add_query_arg( 'custom-order', 'invalid', $redirect ) );
 		exit;
 	}
 
-	if ( ! $name || strlen( $phone_digits ) < 8 || strlen( $phone_digits ) > 16 || ! $product || ! $description || $quantity < 1 || $quantity > 100 ) {
+	$allowed_products = array(
+		__( 'Tas selempang rajut', 'hooknchill' ),
+		__( 'Amigurumi', 'hooknchill' ),
+		__( 'Dompet rajut', 'hooknchill' ),
+		__( 'Tempat laptop rajut', 'hooknchill' ),
+		__( 'Lainnya', 'hooknchill' ),
+	);
+	if ( ! $name || strlen( $phone_digits ) < 8 || strlen( $phone_digits ) > 16 || ! in_array( $product, $allowed_products, true ) || ! $description || strlen( $description ) > 3000 || $quantity < 1 || $quantity > 100 || ! $consent ) {
 		wp_safe_redirect( add_query_arg( 'custom-order', 'invalid', $redirect ) );
 		exit;
 	}

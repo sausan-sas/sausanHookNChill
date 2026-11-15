@@ -1,6 +1,6 @@
 <?php
 get_header();
-$status          = sanitize_key( wp_unslash( $_GET['custom-order'] ?? '' ) );
+$status          = isset( $_GET['custom-order'] ) && is_string( $_GET['custom-order'] ) ? sanitize_key( wp_unslash( $_GET['custom-order'] ) ) : '';
 $prefill_product = isset( $_GET['produk'] ) && is_string( $_GET['produk'] ) ? sanitize_text_field( wp_unslash( $_GET['produk'] ) ) : '';
 $prefill_message = $prefill_product ? sprintf( __( 'Saya tertarik dengan %s.', 'hooknchill' ), $prefill_product ) : '';
 ?>
@@ -14,7 +14,7 @@ $prefill_message = $prefill_product ? sprintf( __( 'Saya tertarik dengan %s.', '
 		<section class="custom-order-form-section" aria-labelledby="custom-form-title">
 			<h2 id="custom-form-title"><?php esc_html_e( 'Detail pesanan', 'hooknchill' ); ?></h2>
 			<?php if ( $prefill_product ) : ?><p class="form-notice form-notice-info" role="status"><?php echo esc_html( sprintf( __( 'Kamu membuka formulir dari %s. Lengkapi detail di bawah ini.', 'hooknchill' ), $prefill_product ) ); ?></p><?php endif; ?>
-			<?php if ( 'sent' === $status ) : ?><p class="form-notice form-notice-success" role="status"><?php esc_html_e( 'Terima kasih! Detail pesananmu sudah dikirim. Tim kami akan menghubungi melalui WhatsApp.', 'hooknchill' ); ?></p><?php elseif ( 'invalid' === $status ) : ?><p class="form-notice form-notice-error" role="alert"><?php esc_html_e( 'Periksa kembali nama, nomor WhatsApp, jenis produk, jumlah, dan deskripsi ide.', 'hooknchill' ); ?></p><?php elseif ( 'upload-error' === $status ) : ?><p class="form-notice form-notice-error" role="alert"><?php esc_html_e( 'Gambar harus berupa JPG, PNG, atau WebP dan berukuran maksimal 5 MB.', 'hooknchill' ); ?></p><?php elseif ( 'mail-error' === $status ) : ?><p class="form-notice form-notice-error" role="alert"><?php esc_html_e( 'Pesanan belum dapat dikirim. Silakan coba lagi atau hubungi kami melalui kontak yang tersedia.', 'hooknchill' ); ?></p><?php endif; ?>
+			<?php if ( 'sent' === $status ) : ?><p class="form-notice form-notice-success" role="status"><?php esc_html_e( 'Terima kasih! Detail permintaanmu sudah terkirim ke admin. Pengiriman formulir belum berarti pesanan diterima.', 'hooknchill' ); ?></p><?php elseif ( 'invalid' === $status ) : ?><p class="form-notice form-notice-error" role="alert"><?php esc_html_e( 'Periksa kembali data wajib, tanggal, dan persetujuan penggunaan data sebelum mengirim.', 'hooknchill' ); ?></p><?php elseif ( 'upload-error' === $status ) : ?><p class="form-notice form-notice-error" role="alert"><?php esc_html_e( 'Gambar harus berupa JPG, PNG, atau WebP dan berukuran maksimal 5 MB.', 'hooknchill' ); ?></p><?php elseif ( 'mail-error' === $status ) : ?><p class="form-notice form-notice-error" role="alert"><?php esc_html_e( 'Permintaan belum dapat dikirim. Silakan coba lagi atau hubungi kami melalui kontak yang tersedia.', 'hooknchill' ); ?></p><?php endif; ?>
 			<form class="custom-order-form" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" method="post" enctype="multipart/form-data">
 				<input type="hidden" name="action" value="hooknchill_custom_order">
 				<?php wp_nonce_field( 'hooknchill_custom_order', 'hooknchill_nonce' ); ?>
@@ -31,7 +31,8 @@ $prefill_message = $prefill_product ? sprintf( __( 'Saya tertarik dengan %s.', '
 					<div class="form-field form-field-wide"><label for="idea-description"><?php esc_html_e( 'Ceritakan ide dan detail yang diinginkan *', 'hooknchill' ); ?></label><textarea id="idea-description" name="idea_description" rows="5" maxlength="3000" required placeholder="<?php esc_attr_e( 'Model, fungsi, inisial, atau detail lain yang penting untukmu...', 'hooknchill' ); ?>"><?php echo esc_textarea( $prefill_message ); ?></textarea></div>
 					<div class="form-field form-field-wide"><label for="reference-image"><?php esc_html_e( 'Gambar referensi (opsional)', 'hooknchill' ); ?></label><input id="reference-image" name="reference_image" type="file" accept="image/jpeg,image/png,image/webp"><span class="field-hint"><?php esc_html_e( 'JPG, PNG, atau WebP. Maksimal 5 MB.', 'hooknchill' ); ?></span></div>
 				</div>
-				<p class="privacy-note"><?php esc_html_e( 'Gambar referensi dikirim sebagai lampiran email kepada admin dan tidak disimpan sebagai gambar publik di galeri website.', 'hooknchill' ); ?></p>
+				<label class="privacy-note"><input type="checkbox" name="data_consent" value="1" required> <?php esc_html_e( 'Saya menyetujui data ini digunakan untuk meninjau dan menindaklanjuti permintaan pesanan saya. Data tidak digunakan untuk newsletter.', 'hooknchill' ); ?></label>
+				<p class="field-hint"><?php esc_html_e( 'Data permintaan dikirim ke email admin untuk ditindaklanjuti. Gambar referensi dilampirkan ke email dan dihapus dari berkas unggahan setelah upaya pengiriman; gambar tidak dipublikasikan di galeri.', 'hooknchill' ); ?><?php if ( function_exists( 'get_privacy_policy_url' ) && get_privacy_policy_url() ) : ?> <a href="<?php echo esc_url( get_privacy_policy_url() ); ?>"><?php esc_html_e( 'Baca kebijakan privasi.', 'hooknchill' ); ?></a><?php endif; ?></p>
 				<button class="button button-primary" type="submit"><?php esc_html_e( 'Kirim ide pesanan', 'hooknchill' ); ?><span aria-hidden="true">↗</span></button>
 			</form>
 		</section>
