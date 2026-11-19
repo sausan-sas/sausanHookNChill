@@ -6,6 +6,8 @@ export const initialProducts = [
     category: "Tas Rajut",
     price: "",
     stock: 0,
+    manageStock: false,
+    inStock: true,
   },
   {
     id: 2,
@@ -14,6 +16,8 @@ export const initialProducts = [
     category: "Boneka Rajut",
     price: "",
     stock: 0,
+    manageStock: false,
+    inStock: true,
   },
   {
     id: 3,
@@ -22,6 +26,8 @@ export const initialProducts = [
     category: "Aksesori",
     price: "",
     stock: 0,
+    manageStock: false,
+    inStock: true,
   },
   {
     id: 4,
@@ -30,53 +36,11 @@ export const initialProducts = [
     category: "Tas Rajut",
     price: "",
     stock: 0,
+    manageStock: false,
+    inStock: true,
   },
 ];
 
-const storageKey = "hooknchill_products";
-
-function isValidProduct(product) {
-  return (
-    product !== null &&
-    typeof product === "object" &&
-    !Array.isArray(product) &&
-    ["string", "number"].includes(typeof product.id) &&
-    typeof product.name === "string" &&
-    typeof product.image === "string" &&
-    (product.category === undefined || typeof product.category === "string") &&
-    (product.price === undefined || ["string", "number"].includes(typeof product.price)) &&
-    (product.stock === undefined || ["string", "number"].includes(typeof product.stock))
-  );
+export function readProducts() {
+  return { products: initialProducts, status: "ready" };
 }
-
-function normalizeProduct(product) {
-  const defaults = initialProducts.find((initialProduct) => initialProduct.id === product.id) || {};
-
-  return {
-    ...defaults,
-    ...product,
-    category: product.category || defaults.category || "Rajutan",
-    image: product.image || defaults.image || "/images/tas-selempang.jpeg",
-    price: product.price ?? defaults.price ?? "",
-    stock: product.stock ?? defaults.stock ?? 0,
-  };
-}
-
-export function readStoredProducts() {
-  try {
-    const stored = localStorage.getItem(storageKey);
-    if (stored === null) {
-      return { products: initialProducts, invalid: false };
-    }
-
-    const products = JSON.parse(stored);
-    if (Array.isArray(products) && products.every(isValidProduct)) {
-      return { products: products.map(normalizeProduct), invalid: false };
-    }
-  } catch {
-    // Fall back to the initial catalog when browser storage is unavailable or invalid.
-  }
-
-  return { products: initialProducts, invalid: true };
-}
-

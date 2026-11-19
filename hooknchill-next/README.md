@@ -34,3 +34,9 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Product catalog
+
+The collection page uses the product list and images stored in `app/product-storage.js` and `public/images/`. No external database, Supabase project, or XAMPP connection is required to open the storefront. To publish changes to GitHub and Vercel, commit the app and its `public/images/` assets; no database environment variables are needed.
+
+Run checks with `npm run lint` and `npm run build` from this directory.

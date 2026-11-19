@@ -1,26 +1,11 @@
-"use client";
-
-import { useEffect, useState } from "react";
-import { initialProducts, readStoredProducts } from "../product-storage";
+import { readProducts } from "../product-storage";
 import { getProductOrderUrl, whatsappNumber } from "../storefront";
 
 export default function ProductGrid() {
-  const [products, setProducts] = useState(initialProducts);
-  const [storageWarning, setStorageWarning] = useState(false);
-
-  useEffect(() => {
-    const stored = readStoredProducts();
-    setProducts(stored.products);
-    setStorageWarning(stored.invalid);
-  }, []);
+  const { products } = readProducts();
 
   return (
     <>
-      {storageWarning && (
-        <p role="alert" className="storage-warning">
-          Data katalog tersimpan tidak dapat dibaca. Katalog awal ditampilkan.
-        </p>
-      )}
       {products.length > 0 ? (
         <div className="product-grid">
           {products.map((product, index) => (
@@ -40,15 +25,21 @@ export default function ProductGrid() {
                     : "Harga ditanyakan via WhatsApp"}
                 </p>
               </div>
-              <a
-                className="product-order-button"
-                href={getProductOrderUrl(product, whatsappNumber)}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`Pesan ${product.name} melalui WhatsApp`}
-              >
-                Pesan via WhatsApp <span aria-hidden="true">↗</span>
-              </a>
+              {product.inStock ? (
+                <a
+                  className="product-order-button"
+                  href={getProductOrderUrl(product, whatsappNumber)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Pesan ${product.name} melalui WhatsApp`}
+                >
+                  Pesan via WhatsApp <span aria-hidden="true">↗</span>
+                </a>
+              ) : (
+                <span className="product-order-button product-order-disabled" role="status">
+                  Stok habis
+                </span>
+              )}
             </article>
           ))}
         </div>
