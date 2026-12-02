@@ -1,3 +1,4 @@
+﻿import Image from "next/image";
 import SiteHeader from "../components/site-header";
 import SiteFooter from "../components/site-footer";
 
@@ -26,13 +27,15 @@ export default function AboutPage() {
               pembuatnya.
             </p>
             <a className="primary-button" href="/koleksi">
-              Lihat Koleksi <span aria-hidden="true">→</span>
+              Lihat Koleksi <span aria-hidden="true">â†’</span>
             </a>
           </div>
           <div className="about-photo">
-            <img
+            <Image
               src="/images/amigurumi.jpeg"
               alt="Detail karya rajut handmade Hooknchill"
+              fill
+              sizes="(max-width: 768px) 100vw, 50vw"
             />
             <p>Dibuat satu per satu, dengan sepenuh hati.</p>
           </div>

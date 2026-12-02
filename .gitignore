@@ -12,3 +12,6 @@ wp-content/db.php
 wp-content/db.php.backup*
 wp-content/database/
 database/
+/.next/
+/node_modules/
+/.vercel/

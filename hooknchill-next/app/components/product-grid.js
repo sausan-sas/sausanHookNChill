@@ -1,5 +1,6 @@
+﻿import Image from "next/image";
 import { readProducts } from "../product-storage";
-import { getProductOrderUrl, whatsappNumber } from "../storefront";
+import { getProductOrderUrl, hasWhatsAppContact, whatsappNumber } from "../storefront";
 
 export default function ProductGrid() {
   const { products } = readProducts();
@@ -11,7 +12,12 @@ export default function ProductGrid() {
           {products.map((product, index) => (
             <article className="product-card" key={product.id}>
               <div className="product-image">
-                <img src={product.image} alt={product.name} loading="lazy" />
+                <Image
+                  src={product.image}
+                  alt={product.name}
+                  fill
+                  sizes="(max-width: 600px) 100vw, (max-width: 900px) 50vw, 33vw"
+                />
                 <span className="product-number">
                   {String(index + 1).padStart(2, "0")}
                 </span>
@@ -22,10 +28,12 @@ export default function ProductGrid() {
                 <p className="product-price">
                   {Number(product.price) > 0
                     ? `Rp ${Number(product.price).toLocaleString("id-ID")}`
-                    : "Harga ditanyakan via WhatsApp"}
+                    : hasWhatsAppContact
+                      ? "Tanyakan harga via WhatsApp"
+                      : "Harga belum dicantumkan"}
                 </p>
               </div>
-              {product.inStock ? (
+              {product.inStock && hasWhatsAppContact ? (
                 <a
                   className="product-order-button"
                   href={getProductOrderUrl(product, whatsappNumber)}
@@ -37,7 +45,9 @@ export default function ProductGrid() {
                 </a>
               ) : (
                 <span className="product-order-button product-order-disabled" role="status">
-                  Stok habis
+                  {!product.inStock
+                    ? "Stok habis"
+                    : "Kontak belum dikonfigurasi"}
                 </span>
               )}
             </article>
@@ -49,3 +59,4 @@ export default function ProductGrid() {
     </>
   );
 }
+

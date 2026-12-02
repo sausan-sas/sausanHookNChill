@@ -1,4 +1,5 @@
-export const whatsappNumber = "628123456789";
+export const whatsappNumber = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "").replace(/\D/g, "");
+export const hasWhatsAppContact = /^\d{8,15}$/.test(whatsappNumber);
 
 export function getProductOrderUrl(product, phoneNumber) {
   const price = Number(product.price);

@@ -1,3 +1,5 @@
+﻿import Link from "next/link";
+
 export default function SiteFooter() {
   return (
     <footer className="footer">
@@ -6,9 +8,9 @@ export default function SiteFooter() {
         <p>Handmade with love, made to be yours.</p>
       </div>
       <nav className="footer-nav" aria-label="Navigasi footer">
-        <a href="/">Beranda</a>
-        <a href="/koleksi">Koleksi</a>
-        <a href="/tentang-kami">Tentang Kami</a>
+        <Link href="/">Beranda</Link>
+        <Link href="/koleksi">Koleksi</Link>
+        <Link href="/tentang-kami">Tentang Kami</Link>
       </nav>
       <div className="footer-bottom">
         <span>© 2026 HookNChill.</span>

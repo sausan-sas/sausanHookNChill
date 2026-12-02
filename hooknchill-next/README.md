@@ -1,42 +1,64 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Hooknchill Next.js Storefront
 
-## Getting Started
+This is the Next.js frontend in the Hooknchill repository. It is a standalone application and does not connect to the separate WordPress installation in the repository root.
 
-First, run the development server:
+## Technology
+
+- Next.js 16 App Router
+- React 19
+- Tailwind CSS 4
+- JavaScript
+
+## Current Features and Limits
+
+- Home page, collection page, and about page.
+- Four static product entries and local product images in `public/images/`.
+- WhatsApp inquiry links use the optional `NEXT_PUBLIC_WHATSAPP_NUMBER` environment variable. If it is unset or invalid, the app does not expose a fabricated order link.
+- Product prices and stock are not managed from an admin interface or database. There is no product detail page, cart, checkout, payment, shipping calculation, or order history in this app yet.
+
+The WordPress theme has separate templates and prototype management pages. Those are not automatically available in this Next.js app. See the repository-root README for the distinction and WordPress setup notes.
+
+## Requirements
+
+- Node.js 20.9 or newer
+- npm
+
+## Install and Run
+
+From this directory:
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open `http://localhost:3000`. Available scripts:
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+```bash
+npm run lint
+npm run build
+npm run start
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Run `npm run start` after a successful production build.
 
-## Learn More
+## Deploy to Vercel
 
-To learn more about Next.js, take a look at the following resources:
+When importing the repository in Vercel, set **Root Directory** to `hooknchill-next`. Use the Next.js framework preset, `npm run build` as the build command, and the default output settings. Add `NEXT_PUBLIC_WHATSAPP_NUMBER` in Vercel Project Settings to enable WhatsApp inquiry links. This is a public business contact number, not a secret. This deploys only this Next.js app; WordPress/PHP requires separate PHP hosting and a database.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Structure
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
-
-## Product catalog
-
-The collection page uses the product list and images stored in `app/product-storage.js` and `public/images/`. No external database, Supabase project, or XAMPP connection is required to open the storefront. To publish changes to GitHub and Vercel, commit the app and its `public/images/` assets; no database environment variables are needed.
-
-Run checks with `npm run lint` and `npm run build` from this directory.
+```text
+app/
+|-- components/       # Shared header, footer, and product grid
+|-- koleksi/          # Collection route
+|-- tentang-kami/     # About route
+|-- page.js           # Home route
+|-- product-storage.js # Static product data
+|-- storefront.js     # WhatsApp order URL helper
+|-- layout.js         # Root layout and metadata
+`-- globals.css       # Global styles and responsive rules
+public/images/        # Product photographs
+package.json          # Dependencies and npm scripts
+next.config.mjs       # Next.js configuration
+```
