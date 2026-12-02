@@ -9,7 +9,7 @@ export default function Home() {
       <main>
         <section className="hero" id="beranda">
           <div className="hero-content">
-            <span className="eyebrow">âœ¦ HANDMADE CROCHET COLLECTION âœ¦</span>
+            <span className="eyebrow">✦ HANDMADE CROCHET COLLECTION ✦</span>
             <h1>
               Dibuat dengan
               <br />
@@ -20,9 +20,9 @@ export default function Home() {
               dengan ketelitian, kreativitas, dan sentuhan personal.
             </p>
             <a href="/koleksi" className="primary-button">
-              Jelajahi Koleksi <span aria-hidden="true">â†’</span>
+              Jelajahi Koleksi <span aria-hidden="true">→</span>
             </a>
-            <div className="hero-note">Handmade Â· Unique Â· Special</div>
+            <div className="hero-note">Handmade · Unique · Special</div>
           </div>
           <div className="hero-image">
             <Image
@@ -42,12 +42,12 @@ export default function Home() {
           <a className="home-link" href="/koleksi">
             <span className="section-label">TEMUKAN KARYA FAVORITMU</span>
             <strong>Lihat koleksi rajutan</strong>
-            <span aria-hidden="true">â†—</span>
+            <span aria-hidden="true">↗</span>
           </a>
           <a className="home-link" href="/tentang-kami">
             <span className="section-label">CERITA DI BALIK BENANG</span>
             <strong>Kenali Hooknchill</strong>
-            <span aria-hidden="true">â†—</span>
+            <span aria-hidden="true">↗</span>
           </a>
         </section>
       </main>

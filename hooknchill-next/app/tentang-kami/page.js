@@ -27,7 +27,7 @@ export default function AboutPage() {
               pembuatnya.
             </p>
             <a className="primary-button" href="/koleksi">
-              Lihat Koleksi <span aria-hidden="true">â†’</span>
+              Lihat Koleksi <span aria-hidden="true">→</span>
             </a>
           </div>
           <div className="about-photo">
