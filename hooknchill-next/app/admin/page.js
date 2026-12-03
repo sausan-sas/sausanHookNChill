@@ -143,7 +143,7 @@ export default function AdminPage() {
   }
 
   return (
-    <main className="admin-section">
+    <main className="admin-section admin-crud">
       <span className="section-label">HOOKNCHILL MANAGEMENT</span>
       <h1>Kelola Produk</h1>
       <p>
@@ -213,7 +213,7 @@ export default function AdminPage() {
           />
         </label>
 
-        <label>
+        <label className="admin-check">
           <input
             type="checkbox"
             checked={form.inStock}
@@ -250,9 +250,9 @@ export default function AdminPage() {
       {products.length === 0 && (
         <p>Belum ada produk. Tambahkan lewat form di atas.</p>
       )}
-      <ul>
+      <ul className="admin-list">
         {products.map((product) => (
-          <li key={product.id} style={{ margin: "12px 0" }}>
+          <li key={product.id}>
             <strong>{product.name}</strong> · {product.category} ·{" "}
             {product.price === "" || product.price === undefined
               ? "harga belum diatur"
