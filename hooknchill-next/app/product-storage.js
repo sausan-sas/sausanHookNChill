@@ -1,3 +1,4 @@
+
 export const initialProducts = [
   {
     id: 1,
@@ -41,6 +42,25 @@ export const initialProducts = [
   },
 ];
 
+const STORAGE_KEY = "hooknchill-products";
+
 export function readProducts() {
-  return { products: initialProducts, status: "ready" };
+  if (typeof window === "undefined") {
+    return { products: initialProducts, status: "ready" };
+  }
+
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    return {
+      products: saved ? JSON.parse(saved) : initialProducts,
+      status: "ready",
+    };
+  } catch {
+    return { products: initialProducts, status: "error" };
+  }
+}
+
+export function saveProducts(products) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
+  window.dispatchEvent(new Event("products-updated"));
 }
