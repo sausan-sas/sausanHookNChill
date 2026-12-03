@@ -33,3 +33,5 @@ wp-content/themes/*
 !wp-content/plugins/
 wp-content/plugins/*
 !wp-content/plugins/hooknchill-operations/
+
+/wordpress/
