@@ -1,4 +1,6 @@
 # Hooknchill
+🔗 **Live Demo:** https://sausanhooknchill.vercel.app
+📦 **Repository:** https://github.com/sausan-sas/sausanHookNChill
 
 Hooknchill is a handmade crochet storefront project. This repository currently contains two separate applications: a WordPress site for local PHP hosting and a small Next.js storefront that can be deployed to Vercel. They do not share product data or authentication.
 
