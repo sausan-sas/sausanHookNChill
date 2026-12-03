@@ -15,3 +15,21 @@ database/
 /.next/
 /node_modules/
 /.vercel/
+
+# --- WordPress: hanya tema dan plugin buatan sendiri yang dilacak ---
+/wp-admin/
+/wp-includes/
+/wp-*.php
+/index.php
+/xmlrpc.php
+/license.txt
+/readme.html
+/.htaccess
+wp-config.php
+wp-content/*
+!wp-content/themes/
+wp-content/themes/*
+!wp-content/themes/hooknchill/
+!wp-content/plugins/
+wp-content/plugins/*
+!wp-content/plugins/hooknchill-operations/
