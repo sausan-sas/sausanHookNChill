@@ -1,0 +1,71 @@
+/* ===== Halaman admin ===== */
+.admin-crud {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 32px 20px 64px;
+}
+
+.admin-crud h1 {
+  margin: 8px 0 12px;
+  font-family: Georgia, serif;
+  font-size: 2rem;
+  font-weight: normal;
+}
+
+.admin-crud h2 {
+  margin: 24px 0 12px;
+  font-family: Georgia, serif;
+  font-size: 1.25rem;
+  font-weight: normal;
+}
+
+.admin-crud .checkout-form label.admin-check {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+}
+
+.admin-crud .checkout-form label.admin-check input {
+  width: auto;
+  margin: 0;
+  padding: 0;
+}
+
+.admin-crud ul[role="alert"] {
+  margin: 0;
+  padding: 12px 16px 12px 32px;
+  border-radius: 6px;
+  background: #fdecec;
+  color: #9b2c2c;
+  font-size: 13px;
+}
+
+.admin-crud .admin-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-crud .admin-list li {
+  padding: 12px 0;
+  border-bottom: 1px solid #d8d0c3;
+  font-size: 14px;
+}
+
+.admin-crud button:not(.admin-primary-button) {
+  margin-left: 8px;
+  padding: 6px 14px;
+  border: 1px solid var(--terracotta);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--terracotta);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.admin-crud button:not(.admin-primary-button):hover {
+  background: var(--terracotta);
+  color: #fff;
+}
