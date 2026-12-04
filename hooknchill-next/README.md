@@ -1,64 +1,96 @@
-# Hooknchill Next.js Storefront
+# HookNChill – Toko Kerajinan Rajut
 
-This is the Next.js frontend in the Hooknchill repository. It is a standalone application and does not connect to the separate WordPress installation in the repository root.
+🔗 **Live Demo:** https://sausanhooknchill.vercel.app
+📦 **Repository:** https://github.com/sausan-sas/sausanHookNChill
 
-## Technology
+Proyek UTS Pemrograman Website (individu) oleh **Sausan Aliyah Syarifah** (NIM 60225061), Informatika, UIN K.H. Abdurrahman Wahid Pekalongan.
 
-- Next.js 16 App Router
-- React 19
-- Tailwind CSS 4
-- JavaScript
+## Deskripsi
+HookNChill adalah website katalog untuk usaha kerajinan rajut handmade, seperti tas selempang, amigurumi, dompet, dan tas laptop. Pengunjung dapat melihat koleksi produk dan menghubungi penjual lewat WhatsApp. Pemilik usaha dapat mengelola daftar produk lewat halaman admin.
 
-## Current Features and Limits
+## Fitur
+- **Beranda**, **Koleksi**, dan **Tentang Kami** dengan navigasi yang konsisten
+- **Halaman Admin** (`/admin`) dengan CRUD produk:
+  - Tambah produk (nama, kategori, harga, gambar, stok, ketersediaan)
+  - Lihat daftar produk
+  - Ubah data produk
+  - Hapus produk
+  - Kembalikan ke data awal
+- **Validasi form**: nama minimal 3 karakter, harga dan stok harus bilangan bulat tidak negatif, kategori dan gambar harus dipilih
+- Perubahan di admin langsung tampil di halaman Koleksi
+- Tombol pesan lewat WhatsApp (aktif jika nomor diatur, lihat bagian Environment Variable)
+- Tampilan responsif untuk HP dan desktop
 
-- Home page, collection page, and about page.
-- Four static product entries and local product images in `public/images/`.
-- WhatsApp inquiry links use the optional `NEXT_PUBLIC_WHATSAPP_NUMBER` environment variable. If it is unset or invalid, the app does not expose a fabricated order link.
-- Product prices and stock are not managed from an admin interface or database. There is no product detail page, cart, checkout, payment, shipping calculation, or order history in this app yet.
+## Teknologi
+Next.js 16 (App Router), React 19, Tailwind CSS 4, dideploy di Vercel.
 
-The WordPress theme has separate templates and prototype management pages. Those are not automatically available in this Next.js app. See the repository-root README for the distinction and WordPress setup notes.
-
-## Requirements
-
-- Node.js 20.9 or newer
-- npm
-
-## Install and Run
-
-From this directory:
+## Cara Menjalankan
+Persyaratan: Node.js 20.9 atau lebih baru.
 
 ```bash
+git clone https://github.com/sausan-sas/sausanHookNChill.git
+cd sausanHookNChill/hooknchill-next
 npm install
 npm run dev
 ```
 
-Open `http://localhost:3000`. Available scripts:
+Buka http://localhost:3000. Perintah lain:
 
 ```bash
-npm run lint
-npm run build
-npm run start
+npm run lint    # cek gaya kode
+npm run build   # build produksi
+npm run start   # jalankan hasil build
 ```
 
-Run `npm run start` after a successful production build.
+## Environment Variable (opsional)
+| Nama | Fungsi |
+|---|---|
+| `NEXT_PUBLIC_WHATSAPP_NUMBER` | Nomor WhatsApp penjual untuk tombol pesan. Jika kosong, tombol tidak ditampilkan. |
 
-## Deploy to Vercel
+Salin `.env.example` menjadi `.env.local` lalu isi nilainya. File `.env.local` tidak ikut di-commit.
 
-When importing the repository in Vercel, set **Root Directory** to `hooknchill-next`. Use the Next.js framework preset, `npm run build` as the build command, and the default output settings. Add `NEXT_PUBLIC_WHATSAPP_NUMBER` in Vercel Project Settings to enable WhatsApp inquiry links. This is a public business contact number, not a secret. This deploys only this Next.js app; WordPress/PHP requires separate PHP hosting and a database.
+## Deploy ke Vercel
+Import repository di Vercel, lalu atur **Root Directory** ke `hooknchill-next`. Gunakan preset Next.js dan perintah build bawaan (`npm run build`).
 
-## Structure
+## Screenshot
+| Beranda | Koleksi |
+|---|---|
+| ![Beranda](docs/screenshots/beranda.png) | ![Koleksi](docs/screenshots/koleksi.png) |
 
-```text
-app/
-|-- components/       # Shared header, footer, and product grid
-|-- koleksi/          # Collection route
-|-- tentang-kami/     # About route
-|-- page.js           # Home route
-|-- product-storage.js # Static product data
-|-- storefront.js     # WhatsApp order URL helper
-|-- layout.js         # Root layout and metadata
-`-- globals.css       # Global styles and responsive rules
-public/images/        # Product photographs
-package.json          # Dependencies and npm scripts
-next.config.mjs       # Next.js configuration
+| Tentang Kami | Pemesanan via WhatsApp |
+|---|---|
+| ![Tentang Kami](docs/screenshots/tentang-kami.png) | ![Pemesanan](docs/screenshots/pemesanan.png) |
+
+| Admin |
+|---|
+| ![Admin](docs/screenshots/admin.png) |
+
+## Struktur Folder
 ```
+.
+├── hooknchill-next/            # Aplikasi Next.js (yang dideploy)
+│   ├── app/
+│   │   ├── admin/              # Halaman kelola produk (CRUD)
+│   │   ├── components/         # Header, footer, dan grid produk
+│   │   ├── koleksi/            # Halaman Koleksi
+│   │   ├── tentang-kami/       # Halaman Tentang Kami
+│   │   ├── product-storage.js  # Data awal dan penyimpanan produk
+│   │   └── storefront.js       # Helper tautan WhatsApp
+│   └── public/images/          # Foto produk
+├── wp-content/                 # Prototipe WordPress (tema dan plugin buatan sendiri)
+├── docs/screenshots/           # Screenshot untuk README
+├── BLUEPRINT.md                # Rancangan dan lingkup proyek
+└── README.md
+```
+
+## Keterbatasan
+- Data produk dari halaman admin disimpan di **localStorage browser**, bukan di database. Perubahan hanya terlihat di browser yang dipakai untuk mengubahnya, dan hilang jika data browser dibersihkan.
+- Halaman `/admin` belum memakai login karena masih berupa prototipe.
+- Fitur keranjang, checkout, pembayaran, dan pengiriman belum tersedia. Rencana lengkapnya ada di `BLUEPRINT.md`.
+
+## Prototipe WordPress
+Sebelum memakai Next.js, HookNChill dibuat sebagai tema WordPress. Hanya kode buatan sendiri yang disimpan di repository ini:
+- `wp-content/themes/hooknchill/` – tema storefront
+- `wp-content/plugins/hooknchill-operations/` – plugin tabel operasional
+
+Inti WordPress tidak disertakan. Untuk mencobanya, pasang WordPress 6.4+ (PHP 8.0+), lalu salin kedua folder di atas ke `wp-content/` instalasimu. Versi yang dinilai dan dideploy adalah aplikasi Next.js di `hooknchill-next/`.
